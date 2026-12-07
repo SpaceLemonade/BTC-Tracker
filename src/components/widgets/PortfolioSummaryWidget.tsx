@@ -86,14 +86,19 @@ export default function PortfolioSummaryWidget({ id, onRefresh }: WidgetProps) {
     >
       {metrics && (
         <div className="space-y-3 text-sm flex-1">
-          {/* Hero: portfolio value */}
+          {/* Hero: The Stack (BTC & sats first, USD underneath) */}
           <div className="relative overflow-hidden rounded-xl border border-primary/15 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Portfolio Value</p>
-            <div className="text-3xl font-bold tracking-tight tabular-nums leading-none">
-              {formatCurrency(metrics.portfolioValue * rate, currency)}
+            <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">The Stack</p>
+            <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums leading-none">
+              {metrics.totalBtc.toFixed(8)} BTC
+            </div>
+            <div className="mt-1 text-xs font-semibold text-primary tabular-nums">
+              {Math.round(metrics.totalBtc * 1e8).toLocaleString('en-US')} sats
             </div>
             <div className="mt-2 flex items-center gap-2 text-xs">
-              <span className="font-semibold text-primary tabular-nums">{formatBtc(metrics.totalBtc)}</span>
+              <span className="font-semibold text-muted-foreground tabular-nums">
+                {formatCurrency(metrics.portfolioValue * rate, currency)}
+              </span>
               <span className="text-muted-foreground">·</span>
               <span className={`font-medium tabular-nums ${
                 metrics.roi >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'

@@ -410,11 +410,14 @@ export default function PortfolioSidebar({ onClose }: PortfolioSidebarProps) {
             )}
           </div>
         </div>
-        <div className="mt-2 text-[28px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
-          {formatCurrency(animatedValue, convertedData.secondaryCurrency)}
+        <div className="mt-2 text-[26px] font-extrabold leading-none tracking-[-0.03em] tabular-nums">
+          {Number(portfolioData.totalBtc ?? 0).toFixed(8)} BTC
+        </div>
+        <div className="mt-1 text-xs font-semibold text-primary-strong tabular-nums">
+          {Math.round(Number(portfolioData.totalBtc ?? 0) * 1e8).toLocaleString('en-US')} sats
         </div>
         <div className="mt-1.5 text-[13px] text-muted-foreground tabular-nums">
-          {formatCurrency(convertedData.currentPortfolioValueMain, convertedData.mainCurrency)}
+          {formatCurrency(animatedValue, convertedData.secondaryCurrency)}
         </div>
         <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
           <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
