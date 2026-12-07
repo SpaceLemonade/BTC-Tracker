@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 
 type Timeframe = '5m' | '15m' | '1H' | '6H' | '1D';
 const TIMEFRAMES: Timeframe[] = ['5m', '15m', '1H', '6H', '1D'];
+const STABLES = new Set(['USD', 'USDC', 'USDT', 'DAI', 'USDS', 'PYUSD']);
 
 interface Candle {
   time: number;
@@ -35,13 +36,15 @@ const fmtPrice = (n: number) =>
   new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: 2,
+    maximumFractionDigits: n < 10 ? 4 : 2,
   }).format(n);
 
 export default function BitcoinCandleChart({
   height = 360,
   headerLeft,
 }: BitcoinCandleChartProps) {
+  const [symbol, setSymbol] = useState<string>('BTC');
+  const [availableSymbols, setAvailableSymbols] = useState<string[]>(['BTC', 'ETH', 'HYPE']);
   const [timeframe, setTimeframe] = useState<Timeframe>('1H');
   const [candles, setCandles] = useState<Candle[]>([]);
   const [hovered, setHovered] = useState<Candle | null>(null);
@@ -53,13 +56,37 @@ export default function BitcoinCandleChart({
   const seriesRef = useRef<ISeriesApi<'Candlestick'> | null>(null);
   const candlesMapRef = useRef<Map<number, Candle>>(new Map());
 
-  const fetchCandles = useCallback(async (tf: Timeframe) => {
+  // Dynamically populate asset selector from user's held assets
+  useEffect(() => {
+    let active = true;
+    fetch('/api/all-assets', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (!active || !json?.success || !Array.isArray(json.data?.holdings)) return;
+        const set = new Set<string>(['BTC']);
+        for (const h of json.data.holdings) {
+          const sym = String(h.symbol || '').split(' ')[0].toUpperCase();
+          if (!sym || STABLES.has(sym)) continue;
+          set.add(sym === 'CBBTC' || sym === 'UBTC' ? 'BTC' : sym);
+        }
+        set.add('ETH');
+        set.add('HYPE');
+        setAvailableSymbols(Array.from(set));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const fetchCandles = useCallback(async (sym: string, tf: Timeframe) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/btc-candles?tf=${encodeURIComponent(tf)}`, {
-        cache: 'no-store',
-      });
+      const res = await fetch(
+        `/api/btc-candles?symbol=${encodeURIComponent(sym)}&tf=${encodeURIComponent(tf)}`,
+        { cache: 'no-store' }
+      );
       const json = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(json.error || `HTTP ${res.status}`);
@@ -77,12 +104,11 @@ export default function BitcoinCandleChart({
   }, []);
 
   useEffect(() => {
-    fetchCandles(timeframe);
-    const interval = setInterval(() => fetchCandles(timeframe), 60_000);
+    fetchCandles(symbol, timeframe);
+    const interval = setInterval(() => fetchCandles(symbol, timeframe), 60_000);
     return () => clearInterval(interval);
-  }, [timeframe, fetchCandles]);
+  }, [symbol, timeframe, fetchCandles]);
 
-  // Initialize TradingView lightweight-charts once
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -150,7 +176,6 @@ export default function BitcoinCandleChart({
     };
   }, [height]);
 
-  // Update series data when candles change
   useEffect(() => {
     if (!seriesRef.current || candles.length === 0) return;
     seriesRef.current.setData(
@@ -175,7 +200,7 @@ export default function BitcoinCandleChart({
           <div className="min-w-0">
             {headerLeft ?? (
               <div className="flex items-baseline gap-3">
-                <h2 className="text-lg md:text-xl font-semibold">BTC-USD</h2>
+                <h2 className="text-lg md:text-xl font-semibold">{symbol}-USD</h2>
                 {active && (
                   <span className="text-xl font-bold tabular-nums">
                     {fmtPrice(active.close)}
@@ -185,35 +210,52 @@ export default function BitcoinCandleChart({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {TIMEFRAMES.map((tf) => (
+          <div className="flex flex-col items-start sm:items-end gap-2">
+            {/* Asset switcher */}
+            <div className="flex items-center gap-1 flex-wrap">
+              {availableSymbols.map((sym) => (
+                <Button
+                  key={sym}
+                  size="sm"
+                  variant={symbol === sym ? 'default' : 'secondary'}
+                  onClick={() => setSymbol(sym)}
+                  className="h-7 px-2.5 text-xs font-mono"
+                >
+                  {sym}
+                </Button>
+              ))}
+            </div>
+            {/* Timeframe switcher */}
+            <div className="flex items-center gap-1 flex-wrap">
+              {TIMEFRAMES.map((tf) => (
+                <Button
+                  key={tf}
+                  size="sm"
+                  variant={timeframe === tf ? 'default' : 'outline'}
+                  onClick={() => setTimeframe(tf)}
+                  className="h-7 px-2.5 text-xs font-mono"
+                >
+                  {tf}
+                </Button>
+              ))}
               <Button
-                key={tf}
-                size="sm"
-                variant={timeframe === tf ? 'default' : 'outline'}
-                onClick={() => setTimeframe(tf)}
-                className="h-7 px-2.5 text-xs font-mono"
+                variant="ghost"
+                size="icon"
+                onClick={() => fetchCandles(symbol, timeframe)}
+                disabled={loading}
+                className="size-7 ml-1"
+                title="Refresh candles"
               >
-                {tf}
+                <RefreshCwIcon className={cn('size-3.5', loading && 'animate-spin')} />
               </Button>
-            ))}
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => fetchCandles(timeframe)}
-              disabled={loading}
-              className="size-7 ml-1"
-              title="Refresh candles"
-            >
-              <RefreshCwIcon className={cn('size-3.5', loading && 'animate-spin')} />
-            </Button>
+            </div>
           </div>
         </div>
 
         {/* Live OHLC readout bar */}
         {active && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 text-xs font-mono text-muted-foreground">
-            <span>BTC-USD · {timeframe}</span>
+            <span className="font-semibold text-foreground">{symbol}-USD · {timeframe}</span>
             <span>O <strong className="text-foreground">{fmtPrice(active.open)}</strong></span>
             <span>H <strong className="text-emerald-500">{fmtPrice(active.high)}</strong></span>
             <span>L <strong className="text-rose-500">{fmtPrice(active.low)}</strong></span>
