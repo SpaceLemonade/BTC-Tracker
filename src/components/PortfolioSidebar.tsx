@@ -395,10 +395,10 @@ export default function PortfolioSidebar({ onClose }: PortfolioSidebarProps) {
   return (
     <div className="w-full lg:w-80 h-full surface rounded-3xl overflow-hidden flex flex-col">
       <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-3">
-      {/* Portfolio value — warm orange tile */}
+      {/* The Stack — warm orange tile (BTC only) */}
       <div className="rounded-2xl bg-tint-orange p-5">
         <div className="flex items-start justify-between gap-2 -mt-1 -mr-2">
-          <p className="mt-1 text-sm font-semibold text-muted-foreground">Your portfolio</p>
+          <p className="mt-1 text-sm font-semibold text-muted-foreground">The Stack</p>
           <div className="flex items-center">
             <Button variant="ghost" size="icon-sm" onClick={handleRefresh} title="Refresh portfolio data" className="size-8 rounded-full text-muted-foreground hover:bg-card hover:text-foreground">
               <RefreshCwIcon className="size-4" />
