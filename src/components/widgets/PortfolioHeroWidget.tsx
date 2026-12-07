@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import BitcoinChart from '@/components/BitcoinChart';
+import BitcoinCandleChart from '@/components/BitcoinCandleChart';
 import { WidgetProps } from '@/lib/dashboard-types';
 import { formatCurrency } from '@/lib/theme';
 import { usePortfolioMetrics } from '@/hooks/use-portfolio-metrics';
@@ -47,5 +47,5 @@ export default function PortfolioHeroWidget(_props: WidgetProps) {
     </div>
   );
 
-  return <BitcoinChart headerLeft={header} showStats={false} showTransactions compact />;
+  return <BitcoinCandleChart headerLeft={header} height={360} />;
 }

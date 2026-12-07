@@ -1,13 +1,12 @@
 'use client';
 
 import React from 'react';
-import BitcoinChart from '@/components/BitcoinChart';
+import BitcoinCandleChart from '@/components/BitcoinCandleChart';
 import { WidgetProps } from '@/lib/dashboard-types';
 
 /**
- * Bitcoin Chart Widget
- * Modern shadcn/ui chart with beautiful tooltips and responsive design
+ * Bitcoin Candlestick Chart Widget (TradingView lightweight-charts)
  */
-export default function BitcoinChartWidget({ id, onRefresh }: WidgetProps) {
-  return <BitcoinChart showTitle={true} showTransactions={true} />;
+export default function BitcoinChartWidget(_props: WidgetProps) {
+  return <BitcoinCandleChart height={360} />;
 }
