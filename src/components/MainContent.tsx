@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { formatCurrency, formatPercentage } from '@/lib/theme';
 import BitcoinChart from './BitcoinChart';
+import HyperliquidPerpsPanel from './HyperliquidPerpsPanel';
 import { BitcoinPriceClient, BitcoinPriceData } from '@/lib/bitcoin-price-client';
 import { useDisplayCurrency } from '@/hooks/use-display-currency';
 import { Card, CardContent } from '@/components/ui/card';
@@ -101,6 +102,9 @@ export default function MainContent() {
       <div className="mb-6">
         <BitcoinChart showTitle={true} showTransactions={true} />
       </div>
+
+      {/* Hyperliquid Perps & Spot (Read-Only) */}
+      <HyperliquidPerpsPanel />
 
       {/* Latest Activities */}
       <div className="mb-6">
