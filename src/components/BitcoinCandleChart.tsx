@@ -36,7 +36,8 @@ const fmtPrice = (n: number) =>
   new Intl.NumberFormat('en-US', {
     style: 'currency',
     currency: 'USD',
-    maximumFractionDigits: n < 10 ? 4 : 2,
+    minimumFractionDigits: n < 0.1 ? 6 : n < 10 ? 4 : 2,
+    maximumFractionDigits: n < 0.1 ? 6 : n < 10 ? 4 : 2,
   }).format(n);
 
 export default function BitcoinCandleChart({
@@ -177,7 +178,17 @@ export default function BitcoinCandleChart({
   }, [height]);
 
   useEffect(() => {
-    if (!seriesRef.current || candles.length === 0) return;
+    if (!seriesRef.current) return;
+    if (candles.length === 0) {
+      seriesRef.current.setData([]);
+      return;
+    }
+    const lastPrice = candles[candles.length - 1].close;
+    const precision = lastPrice < 0.1 ? 6 : lastPrice < 10 ? 4 : 2;
+    const minMove = Number((10 ** -precision).toFixed(precision));
+    seriesRef.current.applyOptions({
+      priceFormat: { type: 'price', precision, minMove },
+    });
     seriesRef.current.setData(
       candles.map((c) => ({
         time: c.time as UTCTimestamp,
