@@ -2,6 +2,7 @@
 
 import React from 'react';
 import DashboardGrid from './dashboard/DashboardGrid';
+import AllAssetsPortfolioPanel from './AllAssetsPortfolioPanel';
 import HyperliquidPerpsPanel from './HyperliquidPerpsPanel';
 
 export default function Dashboard() {
@@ -9,6 +10,7 @@ export default function Dashboard() {
     <div>
       <DashboardGrid />
       <div className="px-4 md:px-6 pb-6">
+        <AllAssetsPortfolioPanel />
         <HyperliquidPerpsPanel />
       </div>
     </div>
